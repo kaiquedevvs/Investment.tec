@@ -1,0 +1,12 @@
+private/
+.env
+.venv/
+__pycache__/
+*.pyc
+build/
+*.sqlite3*
+*.pem
+*.p8
+node_modules/
+*.log
+

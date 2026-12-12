@@ -1,0 +1,24 @@
+# Relatório de entrega · 11 de dezembro de 2026
+
+## Escopo e decisões
+Portal institucional, propostas persistidas, contas, documentação legal versionada, preferências de cookies e administração com MFA. Migrações 0001–0004. Camada visual em templates e static. Dados e autorização residem em core. Operação em ops. Marca extraída das imagens do PDF original, com remoção do fundo e versões WebP responsivas. Manrope foi usada como fonte editorial. A Pagou.ai serviu de referência para hierarquia comercial, demonstração interativa, menus, ajuda, documentos e autenticação em duas áreas. Login e cadastro foram observados em desktop e celular sem criar conta ou confirmar etapas posteriores. [Referência](https://www.pagou.ai/)
+
+INVESTMENT v8 combina Node 22+, HTML, CSS, JavaScript, Supabase e integrações externas. A demo mantém seções de painel, extrato, orçamento, metas, carteira, salário e relatórios com dados fictícios em memória e restauração inicial. A integração exclui serviços e chaves originais. Andrea usa Flutter, Dart e WebView com HTML local. A representação web mantém catálogo, carrinho, pedidos e estoque por lote com dados fictícios em memória. Os APKs e o backend original ficaram fora da entrega. Os dois portfólios preservam arte, fotos e navegação com adaptações e remoção dos contatos. Consulte PORTFOLIOS.md. A inspeção foi centrada no código e nos recursos relevantes à integração.
+
+## Segurança e verificação
+Consultadas OWASP Top 10 2025 e ASVS 5.0.0. Testes defensivos verificaram autorização por conta, MFA, cookies, controle de requisições, CSRF e cabeçalhos. ORM parametriza consultas. Os templates escapam texto. As demos usam sandbox sem origem compartilhada nem conexões externas, com permissões limitadas. Autenticação usa sessões no servidor. TOTP cifra a chave em repouso. O backup cifrado foi restaurado em banco independente. A checagem das dependências fixadas com pip-audit não retornou vulnerabilidades conhecidas na consulta. [Top 10](https://owasp.org/Top10/2025/) · [ASVS](https://asvs.owasp.org/)
+
+Passaram nove testes Django e o build com 161 estáticos. O Edge validou 21 páginas, 26 destinos e nove larguras de 320 a 1920 px, incluindo 768 px em orientação horizontal. Conferidos navegação, movimento reduzido, saída por teclado, rejeição de cookies, orçamento válido e inválido, falha de rede e ampliação das demos. No fluxo de ponta a ponta, o navegador cadastrou, confirmou e-mail local, entrou, aceitou documentos, enviou e consultou orçamento e encerrou a sessão. Os testes das demos verificaram lançamento, filtro, aporte, pedido, aprovação, estoque e restauração. A cobertura foi automatizada e concentrada no Edge. Chrome, Firefox, Safari, aparelhos físicos e auditoria manual completa de WCAG 2.2 AA ficam para homologação. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+## Desempenho
+Lighthouse 13.8 em Windows, Edge 158 headless, página inicial, HTTPS local com certificado de laboratório, emulação móvel 412 × 823, RTT 150 ms, 1,6 Mb/s e CPU 4× mais lenta. Após otimizar imagens, o ensaio registrou Performance 92, Acessibilidade 100, Boas Práticas 100 e SEO 100. LCP 1,7 s, CLS 0 e TBT 330 ms. Em execução anterior, LCP 2,6 s com 364 KiB. O ensaio otimizado transferiu 269 KiB. INP de campo requer visitantes reais. As pontuações cobrem a página inicial e variam conforme carga da máquina e infraestrutura.
+
+## Pendências para publicação
+- Inserir razão social, CNPJ quando aplicável, endereço e canal de privacidade reais. Confirmar responsáveis, operadores, transferências, prazos, base legal e direitos. As quatro minutas exigem revisão jurídica e atualização de versão no painel. [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [Marco Civil](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm) · [CDC](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm)
+- Confirmar autorização de exibição de fotos, marcas e conteúdo do portfólio.
+- Configurar domínio, TLS, SMTP, proprietário, Google, Apple, proteção de borda, alertas e backups no ambiente escolhido. Validar política de logs, retenção e resposta a incidentes. O pedido de exclusão é encaminhado para tratamento administrativo.
+- Validar compatibilidade da hospedagem, OAuth, envio real, revogação e desempenho em homologação. Testar aplicação dos limites no proxy e registrar evitação de logs que contenham links de confirmação. Não houve implantação pública.
+
+## Continuidade
+Versão inicial 1.0. Ajustes de validação do contato em core/views.py e de alcance das rotas em core/tests.py. A restrição administrativa e os cabeçalhos estão em core/middleware.py. Ajustes de desempenho modificaram templates, CSS e versões responsivas da marca. Os testes afetados foram repetidos. Para a próxima versão, registre o ambiente de homologação, decisões jurídicas e validação dos provedores no mesmo documento.
+
