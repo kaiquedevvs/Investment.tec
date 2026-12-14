@@ -159,12 +159,51 @@ function resize(){
 if(lightweight){
  document.documentElement.classList.add('lightweight')
  fallback.hidden=true
- const watch=new IntersectionObserver(entries=>{
-  for(const entry of entries)if(entry.isIntersecting){
-   entry.target.querySelector('.scene').classList.add('arrive')
-   links.forEach(a=>a.hash==='#'+entry.target.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
+ // Only move the layers currently in view. Read layout before writing styles.
+ const visible=new Set()
+ const tilts=[-24,20,-26,18,-20,19]
+ const turns=[-8,5,9,-5,-6,7]
+ let pending=false,selected=-1
+ function animateScenes(){
+  pending=false
+  const height=innerHeight
+  const frames=Array.from(visible,idx=>{
+   const rect=sections[idx].getBoundingClientRect()
+   const top=rect.top
+   const distance=top>0?top/height:top/rect.height
+   return {idx,distance,progress:Math.max(-1,Math.min(1,distance))}
+  })
+  let nearest=Infinity,active=selected
+  for(const {idx,distance,progress:p} of frames){
+   if(Math.abs(distance)<nearest){nearest=Math.abs(distance);active=idx}
+   const image=slots[idx].querySelector('.scene')
+   if(motion.matches){image.style.transform='';continue}
+   const amount=Math.abs(p)
+   const x=turns[idx]*p*2
+   const y=p*(p<0?48:34)
+   image.style.transform='perspective(920px) translate3d('+x+'px,'+y+'px,0) rotateY('+tilts[idx]*p+'deg) rotateX('+(-13*p)+'deg) rotateZ('+turns[idx]*p+'deg) scale('+(1-.16*amount)+')'
   }
- },{threshold:0.5})
+  if(active>=0&&active!==selected){
+   selected=active
+   links.forEach(a=>a.hash==='#'+sections[active].id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
+  }
+ }
+ function requestScene(){
+  if(!pending){pending=true;requestAnimationFrame(animateScenes)}
+ }
+ const watch=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   const idx=sections.indexOf(entry.target)
+   const image=slots[idx].querySelector('.scene')
+   image.classList.toggle('arrive',entry.isIntersecting)
+   if(entry.isIntersecting)visible.add(idx)
+   else visible.delete(idx)
+  }
+  requestScene()
+ },{rootMargin:'60px 0px'})
+ addEventListener('scroll',requestScene,{passive:true})
+ addEventListener('resize',requestScene)
+ motion.addEventListener('change',requestScene)
  slots.forEach((slot,i)=>{
   const image=new Image()
   image.className='scene'
