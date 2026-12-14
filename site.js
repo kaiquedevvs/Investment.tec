@@ -167,3 +167,51 @@ resize();document.fonts.ready.then(()=>{prev=-1;resize()})
 if('ResizeObserver' in window){const observer=new ResizeObserver(resize);slots.forEach(el=>observer.observe(el))}
 
 
+
+const bar=document.querySelector('header')
+toggle.insertAdjacentHTML('beforeend','<i aria-hidden="true"></i>')
+bar.classList.add('ready')
+let lastPosition=scrollY
+function adaptHeader(){
+ const delta=scrollY-lastPosition
+ if(scrollY<30||delta < -10)bar.classList.remove('compact')
+ else if(scrollY>86&&delta>10)bar.classList.add('compact')
+ if(Math.abs(delta)>10)lastPosition=scrollY
+}
+addEventListener('scroll',adaptHeader,{passive:true})
+bar.addEventListener('focusin',()=>bar.classList.remove('compact'))
+const viewer=document.createElement('dialog')
+viewer.innerHTML='<button type="button">Fechar ×</button><img alt="">'
+document.body.append(viewer)
+viewer.querySelector('button').onclick=()=>viewer.close()
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+for(const [id,img] of Object.entries(shots)){
+ const name={1:'Investment',2:'Andrea Rações',4:'Oplinio'}[id]
+ const button=document.createElement('button')
+ button.className='zoom'
+ button.innerHTML='<span aria-hidden="true">⤢</span>'
+ button.setAttribute('aria-label','Ampliar '+name)
+ slots[id].removeAttribute('aria-hidden')
+ slots[id].append(button)
+ button.onclick=()=>{
+  const photo=viewer.querySelector('img')
+  photo.src=img.src
+  photo.alt='Tela de '+name
+  viewer.setAttribute('aria-label',name)
+  viewer.showModal()
+  if(motion.matches)return
+  const a=button.getBoundingClientRect(),b=viewer.getBoundingClientRect()
+  const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2
+  viewer.animate([{transform:'translate('+x+'px,'+y+'px) scale('+Math.min(.85,a.width/b.width,a.height/b.height)+')',opacity:.5},{transform:'none',opacity:1}],{duration:330,easing:'cubic-bezier(.2,.75,.24,1)'})
+ }
+}
+if('IntersectionObserver' in window){
+ const reveal=new IntersectionObserver(entries=>{
+  entries.forEach(({target,isIntersecting})=>{
+   if(!isIntersecting)return
+   reveal.unobserve(target)
+   if(!motion.matches)target.animate([{clipPath:'inset(0 0 100% 0)',translate:'0 9px'},{clipPath:'inset(-8% -3% -12% -3%)',translate:'0 0'}],{duration:360,easing:'ease-out'})
+  })
+ },{threshold:.45})
+ document.querySelectorAll('h2').forEach(el=>reveal.observe(el))
+}
