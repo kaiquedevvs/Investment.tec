@@ -150,3 +150,27 @@ dialog img{display:block;max-width:89vw;max-height:74svh;border-radius:9px;margi
 dialog button{display:block;margin:0 0 6px auto;font:inherit;color:white;background:none;cursor:pointer;border:0;padding:10px}
 body:has(dialog[open]){overflow:hidden}
 
+.lightweight header{backdrop-filter:none;background:#080e1cf7;transition:transform .25s}
+.lightweight header.compact{width:92%;left:4%;top:max(10px,env(safe-area-inset-top));padding-block:5px;transform:translateY(-4px)}
+.lightweight #halo{display:none}
+.lightweight a b{display:none}
+.lightweight .visual{display:block;position:relative}
+.scene{position:absolute;left:50%;top:50%;height:100%;width:100%;object-fit:contain;translate:-50% -50%;pointer-events:none}
+@media(min-width:680px),(min-width:560px) and (orientation:landscape){
+ .lightweight .visual{position:absolute;left:51%;top:50%;translate:0 -50%;width:47%;height:min(80svh,49vw)}
+ .lightweight .zoom{inset:0;width:100%;height:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  .scene{animation:travel linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  @keyframes travel{
+   0%{transform:perspective(900px) translateY(18px) rotateX(12deg) rotateY(-9deg) scale(.91)}
+   45%,58%{transform:perspective(900px) translateY(0) rotateX(0) rotateY(0) scale(1)}
+   100%{transform:perspective(900px) translateY(-12px) rotateX(-8deg) rotateY(8deg) scale(.94)}
+  }
+ }
+ @supports not (animation-timeline:view()){
+  .scene.arrive{animation:floatIn .38s ease-out}
+  @keyframes floatIn{from{transform:translateY(16px) scale(.94)}}
+ }
+}

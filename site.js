@@ -9,11 +9,12 @@ const slots=sections.map(el=>el.querySelector('.visual'))
 const links=[...document.querySelectorAll('header a[href^="#"]')]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const halo=document.querySelector('#halo'),fallback=document.querySelector('#fallback')
+const lightweight=matchMedia('(pointer:coarse), (max-width:749px)').matches
 const shots={}
 for(const [id,name] of Object.entries({1:'investment',2:'andrea',4:'plinio'})){
  const image=shots[id]=new Image()
- image.onload=()=>{prev=-1;schedule()}
- image.src='capturas/'+name+'.webp'
+ if(!lightweight)image.onload=()=>{prev=-1;schedule()}
+ if(!lightweight)image.src='capturas/'+name+'.webp'
 }
 const blue='#3478f6',cyan='#60cfff',white='#f5faff',dark='#07152e'
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -155,7 +156,31 @@ function resize(){
  }
  prev=-1;schedule()
 }
-try{build()}catch(e){renderer=null;fallback.hidden=false}
+if(lightweight){
+ document.documentElement.classList.add('lightweight')
+ fallback.hidden=true
+ const watch=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.querySelector('.scene').classList.add('arrive')
+   links.forEach(a=>a.hash==='#'+entry.target.id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
+  }
+ },{threshold:0.5})
+ slots.forEach((slot,i)=>{
+  const image=new Image()
+  image.className='scene'
+  image.alt=''
+  image.decoding='async'
+  image.loading='eager'
+  image.fetchPriority=i===0||location.hash==='#'+sections[i].id?'high':'low'
+  image.src='capturas/cena'+i+'.webp'
+  slot.prepend(image)
+  watch.observe(sections[i])
+ })
+}else{
+ const library=document.createElement('script')
+ library.src='three.min.js'
+ library.onload=()=>{try{build()}catch(e){renderer=null;fallback.hidden=false}resize()}
+ document.head.append(library)
 addEventListener('resize',resize)
 addEventListener('scroll',schedule,{passive:true})
 addEventListener('pointermove',e=>{
@@ -168,6 +193,7 @@ if('ResizeObserver' in window){const observer=new ResizeObserver(resize);slots.f
 
 
 
+}
 const bar=document.querySelector('header')
 toggle.insertAdjacentHTML('beforeend','<i aria-hidden="true"></i>')
 bar.classList.add('ready')
@@ -195,7 +221,7 @@ for(const [id,img] of Object.entries(shots)){
  slots[id].append(button)
  button.onclick=()=>{
   const photo=viewer.querySelector('img')
-  photo.src=img.src
+  photo.src=img.src||'capturas/'+({1:'investment',2:'andrea',4:'plinio'})[id]+'.webp'
   photo.alt='Tela de '+name
   viewer.setAttribute('aria-label',name)
   viewer.showModal()
@@ -215,3 +241,5 @@ if('IntersectionObserver' in window){
  },{threshold:.45})
  document.querySelectorAll('h2').forEach(el=>reveal.observe(el))
 }
+
+
