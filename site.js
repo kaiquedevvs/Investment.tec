@@ -9,7 +9,10 @@ const slots=sections.map(el=>el.querySelector('.visual'))
 const links=[...document.querySelectorAll('header a[href^="#"]')]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const halo=document.querySelector('#halo'),fallback=document.querySelector('#fallback')
-const lightweight=matchMedia('(pointer:coarse), (max-width:749px)').matches
+// A narrow window or a touchscreen alone does not make a PC a phone.
+const lightweight=/Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) ||
+ (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) ||
+ (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches && navigator.maxTouchPoints>0 && !/Windows NT/.test(navigator.userAgent))
 const shots={}
 for(const [id,name] of Object.entries({1:'investment',2:'andrea',4:'plinio'})){
  const image=shots[id]=new Image()
@@ -103,20 +106,17 @@ function draw(){
  const j=Math.min(i+1,rects.length-1)
  let u=clamp(-rects[i].top/rects[i].height)
  if(motion.matches)u=Math.round(u)
- let y=innerHeight*.52
- if(phone){
-  const centers=slots.map(slot=>{const r=slot.getBoundingClientRect();return r.top+r.height/2})
-  const midpoint=innerHeight/2
-  const next=Math.abs(centers[j]-midpoint)<Math.abs(centers[i]-midpoint)
-  y=centers[next?j:i]
-  u=next?1:0
- }
  const t=u*u*(3-2*u),arc=Math.sin(t*Math.PI),key=t<.5?i:j
  if(key!==prev)links.forEach(a=>a.hash==='#'+sections[key].id?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
  const lerp=(a,b)=>mix(a,b,t)
+ const center=k=>{
+  const r=slots[k].getBoundingClientRect()
+  return r.top+r.height/2
+ }
+ const y=phone?lerp(center(i),center(j)):innerHeight*.52
  const target=renderer?renderer.domElement:fallback
  target.style.left=phone?'50%':'73%';target.style.top=y+'px'
- target.style.opacity=phone?clamp(Math.min(y-55,innerHeight-y)/(size*.42)):1
+ target.style.opacity=phone?clamp(1-arc*1.65):1
  if(!renderer){
   if(key!==prev)fallback.src=shots[key]?.src||'simbolo.svg'
   fallback.style.width=size*(key===2?.38:.8)+'px'
@@ -128,9 +128,8 @@ function draw(){
  halo.style.setProperty('--y',phone?y+'px':(50+my*15)+'%')
  light.position.set(-2+mx*5,4-my*4,4)
  const angles=[[-.34,.24,-.12],[-.23,.09,.045],[.24,.02,-.09],[-.15,.14,.02],[.19,.06,-.045],[.18,-.07,.11]]
- const drift=phone&&!motion.matches?clamp((y/innerHeight))*0.32-.21:0
  const [ry,rx,rz]=angles[i].map((v,n)=>lerp(v,angles[j][n]))
- group.rotation.set(rx+drift+my*.19+arc*[.24,-.25,.46,-.24,.25,0][i],ry+drift*.7+mx*.3+arc*[-.58,.63,-.38,.46,-.45,0][i],rz+arc*[.09,-.24,.18,-.15,.19,0][i])
+ group.rotation.set(rx+my*.19+arc*[.24,-.25,.46,-.24,.25,0][i],ry+mx*.3+arc*[-.58,.63,-.38,.46,-.45,0][i],rz+arc*[.09,-.24,.18,-.15,.19,0][i])
  group.children.forEach((mesh,k)=>{
   const [x,y,w,h,s,z]=poses[i][k].map((v,n)=>lerp(v,poses[j][k][n]))
   const dir=k?1:-1

@@ -20,7 +20,7 @@ function form(title,fields,cb,note){
 /* =====================================================================
    1) PRIVACIDADE E TERMOS
    ===================================================================== */
-const CONTATO=' Fale com a equipe pelo <a href="./contato/">formulário de contato</a>.';
+const CONTATO=' Fale com a equipe pelo <a href="/contato/">formulário de contato</a>.';
 const LEGAL={
 privacy:{t:'Política de Privacidade',h:`
 <p class="lg-date">Última atualização: 30 de novembro de 2026</p>
@@ -40,7 +40,7 @@ privacy:{t:'Política de Privacidade',h:`
 <h4>6. Cotações e indicadores</h4>
 <p>Ao abrir <b>Investimentos</b>, o site consulta fontes públicas (Banco Central do Brasil, AwesomeAPI e brapi). São enviados apenas os códigos da sua lista de acompanhamento, sem identificar você.</p>
 <h4>7. Com quem compartilhamos</h4>
-<p>Apenas com prestadores necessários ao funcionamento: <b>Supabase</b> (login e banco de dados), <b>GitHub Pages</b> (hospedagem da interface), <b>Stripe</b> (e-mail, identificação da assinatura e pagamento), <b>Anthropic</b> (assistente com IA) e <b>Google</b> (login com Google e fontes de letra). Não vendemos seus dados.</p>
+<p>Apenas com prestadores necessários ao funcionamento: <b>Supabase</b> (login e banco de dados), <b>Hostinger</b> (hospedagem e funções), <b>Stripe</b> (e-mail, identificação da assinatura e pagamento), <b>Anthropic</b> (assistente com IA) e <b>Google</b> (login com Google e fontes de letra). Não vendemos seus dados.</p>
 <h4>8. Seus direitos</h4>
 <p>Você pode confirmar o tratamento, acessar, corrigir, exportar (Configurações → <i>Baixar backup</i> ou <i>Exportar CSV</i>), pedir a eliminação (Configurações → <i>Excluir minha conta</i>), revogar consentimentos e reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 <h4>9. Segurança</h4>
@@ -81,9 +81,9 @@ window.addEventListener('keydown',e=>{if(!ov.classList.contains('show'))return;i
 
 /* ---------- tela de login: aceite dos termos + senha forte no cadastro ---------- */
 (()=>{const f=$('#aform');if(!f)return;
- const l=h('label',{className:'rem up',id:'aTermsL'},'<input type="checkbox" id="aTerms"> <span>Li e aceito os <a href="./termos/" data-legal="terms">Termos de Uso</a> e a <a href="./privacidade/" data-legal="privacy">Política de Privacidade</a>.</span>');
+ const l=h('label',{className:'rem up',id:'aTermsL'},'<input type="checkbox" id="aTerms"> <span>Li e aceito os <a href="/termos/" data-legal="terms">Termos de Uso</a> e a <a href="/privacidade/" data-legal="privacy">Política de Privacidade</a>.</span>');
  $('#aMsg').before(l);
- const n=$('.anote');if(n)n.innerHTML='Seus dados ficam na sua conta online (protegida por login) e neste aparelho, para você acessar de qualquer lugar. Veja a <a href="./privacidade/" data-legal="privacy">Política de Privacidade</a>.';
+ const n=$('.anote');if(n)n.innerHTML='Seus dados ficam na sua conta online (protegida por login) e neste aparelho, para você acessar de qualquer lugar. Veja a <a href="/privacidade/" data-legal="privacy">Política de Privacidade</a>.';
  document.addEventListener('submit',e=>{
   if(e.target.id!=='aform'||!f.classList.contains('reg'))return;
   const p=$('#aP').value;let m='';
@@ -130,9 +130,9 @@ function buildCatsCard(){
     $('#ncName').value='';save();say('Categoria criada ✓');
   };
   $('#ncName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ncAdd').click()}});
-  $('#ncList').addEventListener('click',async e=>{
+  $('#ncList').addEventListener('click',e=>{
     const b=e.target.closest('button[data-cat]');if(!b)return;const k=b.dataset.cat,n=b.dataset.n,u=catUse(n);
-    if(!await siteConfirm(u?`A categoria "${n}" está em ${u} registro(s). Eles continuam com esse nome, mas ela some das listas. Remover?`:`Remover a categoria "${n}"?`))return;
+    if(!confirm(u?`A categoria "${n}" está em ${u} registro(s). Eles continuam com esse nome, mas ela some das listas. Remover?`:`Remover a categoria "${n}"?`))return;
     db.cats[k]=(db.cats[k]||[]).filter(x=>x!==n);save();
   });
 }
@@ -214,7 +214,7 @@ async function getMarket(force){
   if(MK.busy)return;if(!force&&MK.data&&Date.now()-MK.ts<300000)return;
   MK.busy=true;drawMarket();
   const tk=(db.watch||[]).join(',');
-  try{const r=await fetch(window.invApi()+'/api/market'+(tk?'?t='+encodeURIComponent(tk):''),{cache:'no-store',headers:{authorization:'Bearer '+await CL().token()}});if(!r.ok)throw 0;MK.data=await r.json();MK.err=false}
+  try{const r=await fetch('/api/market'+(tk?'?t='+encodeURIComponent(tk):''),{cache:'no-store',headers:{authorization:'Bearer '+await CL().token()}});if(!r.ok)throw 0;MK.data=await r.json();MK.err=false}
   catch(e){try{MK.data=await direct(tk);MK.err=false}catch(e2){MK.err=true}}
   MK.ts=Date.now();MK.busy=false;drawMarket();
 }
@@ -251,6 +251,7 @@ function buildSecurity(){
   const c=h('div',{className:'card',id:'secCard',style:'margin-top:16px'},`<div class="sectiontitle"><h3>Conta e segurança</h3></div>
   <div class="secrow"><b>Verificação em duas etapas</b><div id="mfaBox"><p class="sub">Carregando…</p></div></div>
   <div class="secrow"><b>Privacidade</b><p class="sub">Entenda como seus dados são tratados.</p><button type="button" class="btn" data-legal="privacy">Política de Privacidade</button> <button type="button" class="btn" data-legal="terms">Termos de Uso</button></div>
+  <div class="secrow" id="instRow"><b>Aplicativo para celular</b><p class="sub">Baixe o INVESTMENT no Android: abre rápido, funciona sem internet e usa a mesma conta do site, sempre sincronizado.</p><button type="button" class="btn primary" id="instBtn">📲 Baixar aplicativo</button></div>
   <div class="secrow danger"><b>Excluir minha conta</b><p class="sub">Apaga sua conta e todos os seus dados, na nuvem e neste aparelho. Não dá para desfazer. Baixe um backup antes, se quiser.</p><button type="button" class="btn" id="delAcc" style="color:#ff8585">Excluir minha conta</button></div>`);
   $('#settings').append(c);
   $('#delAcc').onclick=()=>form('Excluir minha conta',[{id:'c',label:'Digite EXCLUIR para confirmar',full:true,attrs:'autocomplete="off"'}],v=>{if(v.c.trim().toUpperCase()!=='EXCLUIR'){say('Digite EXCLUIR para confirmar.');return false}setTimeout(doDelete,50)},'<b>Atenção:</b> sua conta, seus lançamentos, metas, orçamentos e investimentos serão apagados definitivamente.');
@@ -263,7 +264,7 @@ async function doDelete(){
   if(t&&CL()){
     try{
       const tk=await CL().token();
-      const r=await fetch(window.invApi()+'/api/delete-account',{method:'POST',headers:{authorization:'Bearer '+tk}});
+      const r=await fetch('/api/delete-account',{method:'POST',headers:{authorization:'Bearer '+tk}});
       if(r.ok)how='full';
       else return say((await r.json()).error.message)
     }catch(e){return say('Não foi possível excluir a conta. Tente novamente.')}
@@ -309,9 +310,11 @@ function mfaOff(id){
 /* =====================================================================
    7) APLICATIVO (PWA): instalar e funcionar offline
    ===================================================================== */
-
-
-window.addEventListener('beforeinstallprompt', event => event.preventDefault());
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;
+  if(!LS.inv_noinst)setTimeout(()=>{if(dip&&!$('#auth')&&window.toast){LS.inv_noinst=1;window.toast('Instale o INVESTMENT no seu aparelho','Instalar',()=>{window.invBaixarApp?window.invBaixarApp():(dip&&dip.prompt())})}},8000)});
+window.addEventListener('appinstalled',()=>{dip=null;const r=$('#instRow');if(r)r.hidden=true});
 
 /* =====================================================================
    LIGAÇÃO COM O RESTO DO APP
@@ -324,6 +327,5 @@ buildCatsCard();buildSecurity();buildMarket();
 applyCats();window.renderAll();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#investments.active'))getMarket(false)});
 })();
-
 
 
